@@ -1,0 +1,3093 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pendaftaran Siswa Baru TK Pertiwi I</title>
+    <!-- Preconnect agar koneksi ke CDN dibuka lebih awal -->
+    <!-- Font pakai system font stack (tanpa request eksternal) untuk load lebih cepat -->
+    <!-- FontAwesome for Icons -->
+    <!-- SheetJS (xlsx) TIDAK di-load di sini lagi.
+         Library ini ~950KB dan hanya dipakai untuk tombol "Export Excel"
+         di Dashboard Admin, jadi baru dimuat saat tombol itu diklik
+         (lihat fungsi loadXlsxLib() & exportExcel() di bagian bawah). -->
+
+    <style>
+      :root {
+        --primary: #4f46e5;
+        --primary-hover: #4338ca;
+        --secondary: #ec4899;
+        --bg-color: #f3f4f6;
+        --surface: #ffffff;
+        --text-main: #1f2937;
+        --text-light: #6b7280;
+        --success: #10b981;
+        --border: #e5e7eb;
+      }
+
+      .icon {
+        width: 1em;
+        height: 1em;
+        display: inline-block;
+        vertical-align: -0.125em;
+        fill: none;
+        stroke: currentColor;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+      }
+
+      body {
+        background-color: var(--bg-color);
+        color: var(--text-main);
+        line-height: 1.6;
+        overflow-x: hidden;
+      }
+
+      /* Utility */
+      .hidden {
+        display: none !important;
+      }
+      .text-center {
+        text-align: center;
+      }
+      .mt-4 {
+        margin-top: 1rem;
+      }
+      .mb-4 {
+        margin-bottom: 1rem;
+      }
+
+      /* Glassmorphism Header */
+      header {
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(10px);
+        padding: 1rem 2rem;
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .logo-section h1 {
+        color: var(--primary);
+        font-weight: 700;
+        font-size: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .nav-links button {
+        background: none;
+        border: none;
+        color: var(--text-light);
+        font-size: 1rem;
+        cursor: pointer;
+        font-weight: 600;
+        transition: color 0.3s;
+      }
+
+      .nav-links button:hover {
+        color: var(--primary);
+      }
+
+      /* Hero / Profile Section */
+      .hero {
+        background: linear-gradient(135deg, #4f46e5 0%, #ec4899 100%);
+        color: white;
+        padding: 4rem 2rem;
+        text-align: center;
+        border-bottom-left-radius: 50px;
+        border-bottom-right-radius: 50px;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+      }
+
+      .hero h2 {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        animation: fadeInDown 0.8s ease-out;
+      }
+
+      .hero p {
+        font-size: 1.1rem;
+        max-width: 600px;
+        margin: 0 auto 2rem;
+        opacity: 0.9;
+      }
+
+      .info-cards {
+        display: flex;
+        justify-content: center;
+        gap: 1.5rem;
+        flex-wrap: wrap;
+        margin-top: 2rem;
+      }
+
+      .info-card {
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(5px);
+        padding: 1rem 1.5rem;
+        border-radius: 15px;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 600;
+      }
+
+      /* Container & Form */
+      .container {
+        max-width: 900px;
+        margin: -3rem auto 3rem;
+        padding: 0 1rem;
+        position: relative;
+        z-index: 10;
+      }
+
+      .card {
+        background: var(--surface);
+        border-radius: 20px;
+        padding: 2.5rem;
+        box-shadow:
+          0 20px 25px -5px rgba(0, 0, 0, 0.1),
+          0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        margin-bottom: 2rem;
+      }
+
+      .card h3 {
+        color: var(--primary);
+        margin-bottom: 1.5rem;
+        font-size: 1.5rem;
+        border-bottom: 2px solid var(--border);
+        padding-bottom: 0.5rem;
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+      }
+
+      @media (max-width: 768px) {
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .form-group.full-width {
+        grid-column: 1 / -1;
+      }
+
+      label {
+        font-weight: 600;
+        color: var(--text-main);
+        font-size: 0.95rem;
+      }
+
+      input,
+      select,
+      textarea {
+        padding: 0.75rem 1rem;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background: #f9fafb;
+        font-family: inherit;
+      }
+
+      input:focus,
+      select:focus,
+      textarea:focus {
+        outline: none;
+        border-color: var(--primary);
+        background: white;
+        box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+      }
+
+      input[type="file"] {
+        padding: 0.5rem;
+        background: white;
+      }
+
+      button.btn {
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 1rem 2rem;
+        font-size: 1.1rem;
+        border-radius: 12px;
+        cursor: pointer;
+        font-weight: 700;
+        transition:
+          transform 0.2s,
+          background 0.3s;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        text-decoration: none;
+      }
+
+      button.btn:hover {
+        background: var(--primary-hover);
+        transform: translateY(-2px);
+      }
+
+      button.btn-secondary {
+        background: var(--text-light);
+      }
+      button.btn-secondary:hover {
+        background: #4b5563;
+      }
+
+      button.btn-outline {
+        background: transparent;
+        color: var(--primary);
+        border: 2px solid var(--primary);
+      }
+      button.btn-outline:hover {
+        background: var(--primary);
+        color: white;
+      }
+
+      /* Floating WA Button */
+      .wa-float {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        background-color: #25d366;
+        color: white;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        box-shadow: 0 4px 10px rgba(37, 211, 102, 0.4);
+        z-index: 100;
+        transition: transform 0.3s;
+        text-decoration: none;
+      }
+
+      .wa-float:hover {
+        transform: scale(1.1);
+      }
+
+      /* Admin UI */
+      .admin-login {
+        max-width: 400px;
+        margin: 5rem auto;
+      }
+
+      .table-responsive {
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 1rem;
+      }
+
+      th,
+      td {
+        padding: 1rem;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+      }
+
+      th {
+        background-color: #f8fafc;
+        font-weight: 600;
+        color: var(--text-light);
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 0.05em;
+      }
+
+      tr:hover {
+        background-color: #f9fafb;
+      }
+
+      .badge {
+        padding: 0.25rem 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        background: #e0e7ff;
+        color: var(--primary);
+      }
+
+      /* Print Settings */
+      .print-layout {
+        display: none;
+      }
+
+      @media print {
+        body * {
+          visibility: hidden;
+        }
+        .print-layout,
+        .print-layout * {
+          visibility: visible;
+        }
+        .print-layout {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 100%;
+          display: block;
+          padding: 1cm;
+          color: black;
+        }
+
+        /* Kop Surat dengan Logo */
+        .print-kop-wrapper {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border-bottom: 3px solid black;
+          margin-bottom: 1.5rem;
+          padding-bottom: 1rem;
+        }
+
+        .print-logo-img {
+          width: 80px;
+          height: 80px;
+          object-fit: contain;
+          margin-right: 20px;
+          display: none; /* diubah via JS jika URL ada */
+        }
+
+        .print-kop {
+          text-align: center;
+        }
+        .print-kop h1 {
+          font-size: 16pt;
+          margin-bottom: 0.5rem;
+          margin-top: 0;
+        }
+        .print-kop p {
+          font-size: 11pt;
+          white-space: pre-line;
+          margin: 0;
+        }
+
+        .print-section-title {
+          font-weight: bold;
+          margin-top: 1rem;
+          margin-bottom: 0.5rem;
+          font-size: 11pt;
+          text-transform: uppercase;
+          border-bottom: 1px dashed #ccc;
+          padding-bottom: 0.2rem;
+        }
+        .print-data {
+          font-size: 10pt;
+          line-height: 1.5;
+        }
+        .print-data table {
+          width: 100%;
+          border: none;
+          margin-top: 0;
+        }
+        .print-data table td {
+          padding: 0.2rem 0;
+          border: none;
+        }
+        .print-data table td:first-child {
+          width: 35%;
+          font-weight: bold;
+        }
+      }
+
+      /* Loading Overlay */
+      #loader {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.9);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+      }
+      .spinner {
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid var(--primary);
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: spin 1s linear infinite;
+      }
+
+      /* Modal Box */
+      .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.6);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 2000;
+      }
+      .modal-overlay.hidden {
+        display: none !important;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+      @keyframes fadeInDown {
+        from {
+          opacity: 0;
+          transform: translateY(-20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Sprite ikon SVG buatan sendiri (menggantikan FontAwesome CDN).
+         Semua ikon di-refer lewat <svg class="icon"><use href="#icon-nama"/></svg>.
+         Warna ikon otomatis ikut warna teks (currentColor) lewat CSS. -->
+    <svg style="display: none" aria-hidden="true">
+      <symbol
+        id="icon-print"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M6 9V3h12v6" />
+        <rect x="4" y="9" width="16" height="8" rx="1" />
+        <path d="M6 17v4h12v-4" />
+      </symbol>
+      <symbol
+        id="icon-user-tie"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="12" cy="7" r="4" />
+        <path d="M5 21c0-4 3-6 5-6l2 2 2-2c2 0 5 2 5 6" />
+        <path d="M12 13l-1.2 3L12 20l1.2-4z" />
+      </symbol>
+      <symbol
+        id="icon-pen"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M4 20l1-4 11-11 3 3-11 11z" />
+        <path d="M14 6l3 3" />
+      </symbol>
+      <symbol
+        id="icon-search"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="10.5" cy="10.5" r="6.5" />
+        <path d="M20 20l-4.5-4.5" />
+      </symbol>
+      <symbol
+        id="icon-lock"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <rect x="5" y="11" width="14" height="9" rx="1.5" />
+        <path d="M8 11V7a4 4 0 018 0v4" />
+      </symbol>
+      <symbol
+        id="icon-gear"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="12" cy="12" r="3.2" />
+        <path
+          d="M12 3v2.4M12 18.6V21M21 12h-2.4M5.4 12H3M18.4 5.6l-1.7 1.7M7.3 16.7l-1.7 1.7M18.4 18.4l-1.7-1.7M7.3 7.3L5.6 5.6"
+        />
+      </symbol>
+      <symbol
+        id="icon-users"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="9" cy="8" r="3.2" />
+        <path d="M2.5 20c0-3.5 2.8-6 6.5-6s6.5 2.5 6.5 6" />
+        <circle cx="17.5" cy="8.5" r="2.6" />
+        <path d="M15.8 14.3c2.7.4 4.7 2.5 4.7 5.7" />
+      </symbol>
+      <symbol
+        id="icon-upload"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M12 16V4M7 8l5-5 5 5" />
+        <path d="M4 16v3a2 2 0 002 2h12a2 2 0 002-2v-3" />
+      </symbol>
+      <symbol
+        id="icon-download"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M12 4v12M7 12l5 5 5-5" />
+        <path d="M4 19v1a2 2 0 002 2h12a2 2 0 002-2v-1" />
+      </symbol>
+      <symbol
+        id="icon-warning"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M12 3l10 18H2z" />
+        <path d="M12 10v4" />
+        <circle cx="12" cy="17.3" r="0.4" fill="currentColor" stroke="none" />
+      </symbol>
+      <symbol
+        id="icon-logout"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M9 4H5a1 1 0 00-1 1v14a1 1 0 001 1h4" />
+        <path d="M15 8l5 4-5 4" />
+        <path d="M20 12H9" />
+      </symbol>
+      <symbol
+        id="icon-paper-plane"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M21 3L3 10.5l7 2.5m11-10l-7 17-4-7m11-10L10 13" />
+      </symbol>
+      <symbol
+        id="icon-map-pin"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M12 21s7-6.5 7-11.5A7 7 0 105 9.5C5 14.5 12 21 12 21z" />
+        <circle cx="12" cy="9.5" r="2.2" />
+      </symbol>
+      <symbol
+        id="icon-image"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <rect x="3" y="4" width="18" height="16" rx="1.5" />
+        <circle cx="8.5" cy="9.5" r="1.5" />
+        <path d="M4 17l5-5 4 4 3-3 4 4" />
+      </symbol>
+      <symbol
+        id="icon-house"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M4 11l8-7 8 7" />
+        <path d="M6 10v9a1 1 0 001 1h10a1 1 0 001-1v-9" />
+        <path d="M10 20v-6h4v6" />
+      </symbol>
+      <symbol
+        id="icon-graduation-cap"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M2 9l10-4 10 4-10 4-10-4z" />
+        <path d="M6 11v5c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-5" />
+        <path d="M22 9v6" />
+      </symbol>
+      <symbol
+        id="icon-gavel"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M14 4l6 6" />
+        <path d="M9.5 8.5l6 6" />
+        <path d="M4 20l6-6" />
+        <rect
+          x="11.3"
+          y="6"
+          width="3"
+          height="8.5"
+          transform="rotate(-45 11.3 6)"
+        />
+      </symbol>
+      <symbol
+        id="icon-file"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M6 2h9l5 5v15H6z" />
+        <path d="M15 2v5h5" />
+      </symbol>
+      <symbol
+        id="icon-file-lines"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M6 2h9l5 5v15H6z" />
+        <path d="M15 2v5h5" />
+        <path d="M9 13h6M9 17h6" />
+      </symbol>
+      <symbol
+        id="icon-file-image"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M6 2h9l5 5v15H6z" />
+        <path d="M15 2v5h5" />
+        <circle cx="10.5" cy="12.5" r="1.2" />
+        <path d="M8 18l3-3 2.5 2.5L16 14l3 4" />
+      </symbol>
+      <symbol
+        id="icon-file-pdf"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M6 2h9l5 5v15H6z" />
+        <path d="M15 2v5h5" />
+        <path
+          d="M8.5 17.5v-4h1.2a1 1 0 010 2H8.5m4-2v4m0-4h1.3v4M17 13.5v4M17 15.3h1.2"
+        />
+      </symbol>
+      <symbol
+        id="icon-file-excel"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M6 2h9l5 5v15H6z" />
+        <path d="M15 2v5h5" />
+        <path d="M9 13.5l5 4m-5 0l5-4" />
+      </symbol>
+      <symbol
+        id="icon-check-circle"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="12" cy="12" r="9.5" />
+        <path d="M8 12.5l2.5 2.5 5.5-6" />
+      </symbol>
+      <symbol
+        id="icon-child"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="12" cy="5.5" r="2.8" />
+        <path d="M12 9v6M8 12h8M8.5 21l3.5-6 3.5 6" />
+      </symbol>
+      <symbol
+        id="icon-address-book"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <rect x="4" y="3" width="16" height="18" rx="1.5" />
+        <circle cx="12" cy="10" r="2.3" />
+        <path d="M8.5 17c0-2 1.5-3.2 3.5-3.2s3.5 1.2 3.5 3.2" />
+        <path d="M4 7h2M4 13h2M4 17h2" />
+      </symbol>
+      <symbol
+        id="icon-clock"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="12" cy="12" r="9.5" />
+        <path d="M12 7v5l3.5 2" />
+      </symbol>
+      <symbol
+        id="icon-whatsapp"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M4 20l1.3-3.8A8 8 0 1112 20a7.9 7.9 0 01-4.2-1.2z" />
+        <path d="M9 9.5c0 3.5 2.5 6 6 6" />
+      </symbol>
+    </svg>
+
+    <!-- Loading Overlay -->
+    <div id="loader">
+      <div class="spinner"></div>
+      <p class="mt-4 fw-600">Memuat...</p>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="success-modal" class="modal-overlay hidden">
+      <div
+        class="card text-center"
+        style="max-width: 500px; margin: 1rem; width: 100%"
+      >
+        <h3 style="color: var(--success)">
+          <svg class="icon"><use href="#icon-check-circle"></use></svg>
+          Pendaftaran Berhasil!
+        </h3>
+        <p style="margin-bottom: 1rem; color: var(--text-light)">
+          Terima kasih telah mendaftar di TK Pertiwi I.
+        </p>
+
+        <div
+          style="
+            background: #f8fafc;
+            padding: 1.25rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            text-align: left;
+            margin-bottom: 1.5rem;
+          "
+        >
+          <p style="margin-bottom: 0.5rem">
+            <strong>ID Siswa:</strong>
+            <span
+              id="success-id-siswa"
+              style="font-weight: 700; color: var(--primary); font-size: 1.1rem"
+            ></span>
+          </p>
+          <p style="margin-bottom: 0.5rem">
+            <strong>Nama Siswa:</strong>
+            <span id="success-nama-siswa" style="font-weight: 600"></span>
+          </p>
+          <p style="margin-bottom: 0.5rem">
+            <strong>Keterangan:</strong>
+            <span class="badge" style="background: #d1fae5; color: #059669"
+              >Sudah Mendaftar</span
+            >
+          </p>
+
+          <div
+            id="success-berkas-kurang-warning"
+            class="hidden"
+            style="
+              margin-top: 1rem;
+              padding: 0.75rem;
+              background: #fffbe6;
+              border: 1px solid #ffe58f;
+              border-radius: 8px;
+              font-size: 0.9rem;
+              color: #ad7700;
+              line-height: 1.4;
+            "
+          >
+            <svg class="icon"><use href="#icon-warning"></use></svg>
+            <strong>Pemberitahuan Berkas Belum Lengkap:</strong><br />
+            Berkas belum diupload:
+            <span id="success-missing-files" style="font-weight: bold"></span
+            >.<br />
+            Silakan kirimkan file tersebut ke WA Sekolah atau bawa langsung
+            dokumen fisik ke sekolah pada jam buka dengan menunjukkan ID Siswa
+            ini.
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group full-width">
+            <a
+              id="send-wa-proof-btn"
+              href="#"
+              target="_blank"
+              class="btn"
+              style="background: #25d366"
+              ><svg class="icon"><use href="#icon-whatsapp"></use></svg> Kirim
+              Bukti ke WhatsApp</a
+            >
+          </div>
+          <div class="form-group full-width">
+            <button onclick="closeSuccessModal()" class="btn btn-secondary">
+              Tutup & Selesai
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <header id="main-header">
+      <div class="logo-section">
+        <svg class="icon"><use href="#icon-graduation-cap"></use></svg>
+        <h1>TK Pertiwi I</h1>
+      </div>
+      <div class="nav-links" style="display: flex; gap: 1rem">
+        <button onclick="showCheckRegistration()">
+          <svg class="icon"><use href="#icon-search"></use></svg> Cek
+          Pendaftaran
+        </button>
+        <button onclick="showAdminLogin()">
+          <svg class="icon"><use href="#icon-lock"></use></svg> Admin
+        </button>
+      </div>
+    </header>
+
+    <!-- CEK PENDAFTARAN VIEW -->
+    <div id="view-check-registration" class="hidden">
+      <div class="container" style="max-width: 600px; margin-top: 2rem">
+        <div class="card text-center">
+          <h3>
+            <svg class="icon"><use href="#icon-search"></use></svg> Cek Status
+            Pendaftaran
+          </h3>
+          <p style="color: var(--text-light); margin-bottom: 1.5rem">
+            Masukkan ID Siswa Anda di bawah ini untuk melihat status verifikasi
+            terbaru.
+          </p>
+
+          <div class="form-group mb-4">
+            <input
+              type="text"
+              id="checkRegId"
+              placeholder="Contoh: TKP260001"
+            />
+          </div>
+
+          <div
+            style="
+              display: flex;
+              gap: 0.5rem;
+              justify-content: center;
+              flex-wrap: wrap;
+            "
+          >
+            <button
+              onclick="checkRegistration()"
+              class="btn"
+              style="width: auto"
+            >
+              <svg class="icon"><use href="#icon-search"></use></svg> Cek Status
+            </button>
+            <button
+              onclick="showHome()"
+              class="btn btn-secondary"
+              style="width: auto"
+            >
+              <svg class="icon"><use href="#icon-house"></use></svg> Kembali ke
+              Form
+            </button>
+          </div>
+
+          <div
+            id="check-reg-result"
+            class="hidden mt-4"
+            style="
+              background: #f8fafc;
+              padding: 1.25rem;
+              border-radius: 12px;
+              border: 1px solid var(--border);
+              text-align: left;
+            "
+          >
+            <h4 style="margin-bottom: 0.5rem; color: var(--primary)">
+              Data Ditemukan!
+            </h4>
+            <p style="margin-bottom: 0.25rem">
+              <strong>Nama:</strong> <span id="resNama"></span>
+            </p>
+            <p style="margin-bottom: 0.25rem">
+              <strong>ID Siswa:</strong> <span id="resId"></span>
+            </p>
+            <p style="margin-bottom: 0.25rem">
+              <strong>Tanggal Daftar:</strong> <span id="resTgl"></span>
+            </p>
+            <p style="margin-bottom: 0.5rem">
+              <strong>Status:</strong>
+              <span id="resStatus" class="badge"></span>
+            </p>
+
+            <div
+              id="res-catatan-container"
+              class="hidden"
+              style="
+                margin-top: 0.75rem;
+                padding: 0.75rem;
+                background: #fffbe6;
+                color: #b45309;
+                border: 1px solid #fde68a;
+                border-radius: 8px;
+                font-size: 0.9rem;
+                line-height: 1.4;
+              "
+            >
+              <strong>Catatan Sekolah:</strong> <span id="resCatatan"></span>
+            </div>
+
+            <div
+              style="
+                display: flex;
+                gap: 0.5rem;
+                margin-top: 1.25rem;
+                flex-wrap: wrap;
+              "
+            >
+              <button
+                onclick="printMyData()"
+                class="btn"
+                style="padding: 0.5rem 1rem; font-size: 0.9rem; width: auto"
+              >
+                <svg class="icon"><use href="#icon-print"></use></svg> Cetak
+                Bukti
+              </button>
+              <button
+                onclick="editMyData()"
+                class="btn btn-secondary"
+                style="padding: 0.5rem 1rem; font-size: 0.9rem; width: auto"
+              >
+                <svg class="icon"><use href="#icon-pen"></use></svg> Lengkapi
+                Data
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN FORM VIEW -->
+    <div id="view-form">
+      <section class="hero">
+        <h2 id="display-judul">Pendaftaran Siswa Baru</h2>
+        <p id="display-info">
+          Mari bergabung bersama TK Pertiwi I, tempat terbaik untuk anak Anda
+          tumbuh, belajar, dan bermain dengan ceria.
+        </p>
+
+        <div class="info-cards">
+          <div class="info-card">
+            <svg class="icon"><use href="#icon-clock"></use></svg>
+            <span
+              >Jam Buka: <span id="display-jam-buka">07:30</span> -
+              <span id="display-jam-tutup">12:00</span></span
+            >
+          </div>
+          <div class="info-card">
+            <svg class="icon"><use href="#icon-map-pin"></use></svg>
+            <span>TK Pertiwi I</span>
+          </div>
+        </div>
+
+        <!-- Google Maps Button (Replaces Iframe Embed) -->
+        <div style="margin-top: 2rem">
+          <a
+            id="display-maps-btn"
+            href="#"
+            target="_blank"
+            class="btn"
+            style="
+              background: #ea4335;
+              width: auto;
+              display: inline-flex;
+              border-radius: 30px;
+              box-shadow: 0 4px 15px rgba(234, 67, 53, 0.4);
+              padding: 0.75rem 1.5rem;
+              font-size: 1rem;
+            "
+            ><svg class="icon"><use href="#icon-map-pin"></use></svg> Petunjuk
+            Lokasi Google Maps</a
+          >
+        </div>
+
+        <div class="mt-4">
+          <button
+            onclick="downloadPersyaratan()"
+            class="btn btn-outline"
+            style="
+              color: white;
+              border-color: white;
+              width: auto;
+              border-radius: 30px;
+              padding: 0.5rem 1.25rem;
+              font-size: 0.9rem;
+            "
+          >
+            <svg class="icon"><use href="#icon-download"></use></svg> Unduh Info
+            Persyaratan
+          </button>
+        </div>
+      </section>
+
+      <div class="container">
+        <form id="regForm" onsubmit="submitForm(event)">
+          <input type="hidden" id="formMode" name="formMode" value="create" />
+          <input type="hidden" id="rowIdx" name="rowIdx" value="" />
+          <input
+            type="hidden"
+            id="existingKkUrl"
+            name="existingKkUrl"
+            value=""
+          />
+          <input
+            type="hidden"
+            id="existingAkteUrl"
+            name="existingAkteUrl"
+            value=""
+          />
+          <input
+            type="hidden"
+            id="existingFotoUrl"
+            name="existingFotoUrl"
+            value=""
+          />
+
+          <!-- Status verifikasi khusus admin -->
+          <div
+            id="admin-status-container"
+            class="card hidden"
+            style="background: #fffbeb; border: 1px solid #fde68a"
+          >
+            <h3 style="color: #b45309">
+              <svg class="icon"><use href="#icon-gavel"></use></svg> Keputusan
+              Admin
+            </h3>
+            <div class="form-group full-width">
+              <label for="statusVerifikasi"
+                >Status Kelulusan / Verifikasi</label
+              >
+              <select id="statusVerifikasi" name="statusVerifikasi">
+                <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
+                <option value="Diterima">Diterima</option>
+                <option value="Ditolak">Ditolak</option>
+              </select>
+            </div>
+            <div class="form-group full-width" style="margin-top: 1rem">
+              <label for="catatanAdmin">Catatan Admin / Berkas Kurang</label>
+              <textarea
+                id="catatanAdmin"
+                name="catatanAdmin"
+                rows="2"
+                placeholder="Tuliskan catatan berkas kurang atau petunjuk selanjutnya untuk orangtua..."
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>
+              <svg class="icon"><use href="#icon-file-lines"></use></svg> Data
+              Pendaftaran
+            </h3>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="jenisPendaftaran">Jenis Pendaftaran</label>
+                <select id="jenisPendaftaran" name="jenisPendaftaran" required>
+                  <option value="" disabled selected>
+                    Pilih Jenis Pendaftaran
+                  </option>
+                  <option value="Siswa Baru">Siswa Baru</option>
+                  <option value="Sekolah Lagi">Sekolah Lagi</option>
+                  <option value="Pindahan">Pindahan</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="romble">Masuk Romble</label>
+                <select id="romble" name="romble" required>
+                  <option value="" disabled selected>Pilih Romble</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>
+              <svg class="icon"><use href="#icon-child"></use></svg> Identitas
+              Anak
+            </h3>
+            <div class="form-grid">
+              <div class="form-group full-width">
+                <label for="namaAnak">Nama Lengkap Anak</label>
+                <input
+                  type="text"
+                  id="namaAnak"
+                  name="namaAnak"
+                  required
+                  placeholder="Contoh: Budi Santoso"
+                />
+              </div>
+              <div class="form-group">
+                <label for="nikSiswa">NIK Siswa</label>
+                <input
+                  type="text"
+                  id="nikSiswa"
+                  name="nikSiswa"
+                  required
+                  placeholder="Sesuai di Kartu Keluarga"
+                />
+              </div>
+              <div class="form-group">
+                <label for="usia">Usia</label>
+                <input
+                  type="text"
+                  id="usia"
+                  name="usia"
+                  required
+                  placeholder="Contoh: 5 Tahun 2 Bulan"
+                />
+              </div>
+              <!-- Split Tempat & Tanggal Lahir -->
+              <div class="form-group">
+                <label for="tempatLahir">Tempat Lahir</label>
+                <input
+                  type="text"
+                  id="tempatLahir"
+                  name="tempatLahir"
+                  required
+                  placeholder="Contoh: Jakarta"
+                />
+              </div>
+              <div class="form-group">
+                <label for="tglLahir">Tanggal Lahir</label>
+                <input
+                  type="text"
+                  id="tglLahir"
+                  name="tglLahir"
+                  required
+                  placeholder="Contoh: 12 Mei 2018"
+                />
+              </div>
+              <div class="form-group">
+                <label for="jenisKelamin">Jenis Kelamin</label>
+                <select id="jenisKelamin" name="jenisKelamin" required>
+                  <option value="Laki-laki">Laki-laki</option>
+                  <option value="Perempuan">Perempuan</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="agama">Agama</label>
+                <select id="agama" name="agama" required>
+                  <option value="Islam">Islam</option>
+                  <option value="Kristen">Kristen</option>
+                  <option value="Katolik">Katolik</option>
+                  <option value="Hindu">Hindu</option>
+                  <option value="Buddha">Buddha</option>
+                  <option value="Konghucu">Konghucu</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="anakKe">Anak Ke</label>
+                <input
+                  type="number"
+                  id="anakKe"
+                  name="anakKe"
+                  required
+                  placeholder="Cth: 1"
+                />
+              </div>
+              <div class="form-group">
+                <label for="tinggalBersama">Tinggal Bersama</label>
+                <input
+                  type="text"
+                  id="tinggalBersama"
+                  name="tinggalBersama"
+                  required
+                  placeholder="Cth: Orang Tua / Kakek"
+                />
+              </div>
+              <div class="form-group full-width">
+                <label for="jarakTempuh">Jarak Tempuh ke Sekolah</label>
+                <input
+                  type="text"
+                  id="jarakTempuh"
+                  name="jarakTempuh"
+                  required
+                  placeholder="Cth: 2 km"
+                />
+              </div>
+              <div class="form-group">
+                <label for="tinggiBadan">Tinggi Badan (cm)</label>
+                <input
+                  type="number"
+                  id="tinggiBadan"
+                  name="tinggiBadan"
+                  required
+                  placeholder="Contoh: 110"
+                />
+              </div>
+              <div class="form-group">
+                <label for="beratBadan">Berat Badan (kg)</label>
+                <input
+                  type="number"
+                  id="beratBadan"
+                  name="beratBadan"
+                  required
+                  placeholder="Contoh: 20"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Identitas Orangtua & Kontak -->
+          <div class="card">
+            <h3>
+              <svg class="icon"><use href="#icon-users"></use></svg> Identitas
+              Orang Tua / Wali
+            </h3>
+
+            <h4
+              style="
+                margin-bottom: 1rem;
+                color: var(--primary);
+                border-bottom: 1px dashed var(--border);
+                padding-bottom: 0.5rem;
+                margin-top: 1rem;
+              "
+            >
+              <svg class="icon"><use href="#icon-user-tie"></use></svg> Data
+              Ayah
+            </h4>
+            <div class="form-grid mb-4">
+              <div class="form-group full-width">
+                <label for="namaAyah">Nama Ayah Lengkap</label>
+                <input type="text" id="namaAyah" name="namaAyah" required />
+              </div>
+              <div class="form-group">
+                <label for="nikAyah">NIK Ayah</label>
+                <input type="text" id="nikAyah" name="nikAyah" required />
+              </div>
+              <div class="form-group">
+                <label for="agamaAyah">Agama</label>
+                <select id="agamaAyah" name="agamaAyah" required>
+                  <option value="Islam">Islam</option>
+                  <option value="Kristen">Kristen</option>
+                  <option value="Katolik">Katolik</option>
+                  <option value="Hindu">Hindu</option>
+                  <option value="Buddha">Buddha</option>
+                  <option value="Konghucu">Konghucu</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="pendidikanAyah">Pendidikan Terakhir</label>
+                <select id="pendidikanAyah" name="pendidikanAyah" required>
+                  <option value="SD">SD</option>
+                  <option value="SMP">SMP</option>
+                  <option value="SMA/SMK">SMA/SMK</option>
+                  <option value="D3">D3</option>
+                  <option value="S1">S1</option>
+                  <option value="S2/S3">S2/S3</option>
+                  <option value="Lainnya">Lainnya</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="pekerjaanAyah">Pekerjaan</label>
+                <input
+                  type="text"
+                  id="pekerjaanAyah"
+                  name="pekerjaanAyah"
+                  required
+                />
+              </div>
+            </div>
+
+            <h4
+              style="
+                margin-bottom: 1rem;
+                color: var(--secondary);
+                border-bottom: 1px dashed var(--border);
+                padding-bottom: 0.5rem;
+                margin-top: 1rem;
+              "
+            >
+              <svg class="icon"><use href="#icon-user-tie"></use></svg> Data Ibu
+            </h4>
+            <div class="form-grid mb-4">
+              <div class="form-group full-width">
+                <label for="namaIbu">Nama Ibu Lengkap</label>
+                <input type="text" id="namaIbu" name="namaIbu" required />
+              </div>
+              <div class="form-group">
+                <label for="nikIbu">NIK Ibu</label>
+                <input type="text" id="nikIbu" name="nikIbu" required />
+              </div>
+              <div class="form-group">
+                <label for="agamaIbu">Agama</label>
+                <select id="agamaIbu" name="agamaIbu" required>
+                  <option value="Islam">Islam</option>
+                  <option value="Kristen">Kristen</option>
+                  <option value="Katolik">Katolik</option>
+                  <option value="Hindu">Hindu</option>
+                  <option value="Buddha">Buddha</option>
+                  <option value="Konghucu">Konghucu</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="pendidikanIbu">Pendidikan Terakhir</label>
+                <select id="pendidikanIbu" name="pendidikanIbu" required>
+                  <option value="SD">SD</option>
+                  <option value="SMP">SMP</option>
+                  <option value="SMA/SMK">SMA/SMK</option>
+                  <option value="D3">D3</option>
+                  <option value="S1">S1</option>
+                  <option value="S2/S3">S2/S3</option>
+                  <option value="Lainnya">Lainnya</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="pekerjaanIbu">Pekerjaan</label>
+                <input
+                  type="text"
+                  id="pekerjaanIbu"
+                  name="pekerjaanIbu"
+                  required
+                />
+              </div>
+            </div>
+
+            <h4
+              style="
+                margin-bottom: 1rem;
+                color: var(--success);
+                border-bottom: 1px dashed var(--border);
+                padding-bottom: 0.5rem;
+                margin-top: 1rem;
+              "
+            >
+              <svg class="icon"><use href="#icon-address-book"></use></svg>
+              Kontak & Alamat
+            </h4>
+            <div class="form-grid">
+              <div class="form-group full-width">
+                <label for="noWa">Nomor WhatsApp Orang Tua</label>
+                <input
+                  type="tel"
+                  id="noWa"
+                  name="noWa"
+                  required
+                  placeholder="Contoh: 081234567890"
+                />
+              </div>
+              <div class="form-group full-width">
+                <label for="alamat">Alamat Lengkap</label>
+                <textarea
+                  id="alamat"
+                  name="alamat"
+                  rows="3"
+                  required
+                  placeholder="Alamat lengkap sesuai KK"
+                ></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Upload Berkas -->
+          <div class="card">
+            <h3>
+              <svg class="icon"><use href="#icon-upload"></use></svg> Upload
+              Berkas
+            </h3>
+            <div class="form-grid">
+              <div class="form-group full-width">
+                <label for="kk">1. Kartu Keluarga (KK) (Maks 2MB)</label>
+                <input
+                  type="file"
+                  id="kk"
+                  name="kk"
+                  accept="image/*,application/pdf"
+                />
+              </div>
+              <div class="form-group full-width">
+                <label for="akte">2. Akte Kelahiran (Maks 2MB)</label>
+                <input
+                  type="file"
+                  id="akte"
+                  name="akte"
+                  accept="image/*,application/pdf"
+                />
+              </div>
+              <div class="form-group full-width">
+                <label for="foto">3. KTP Ayah &amp; Ibu (Maks 2MB)</label>
+                <input
+                  type="file"
+                  id="foto"
+                  name="foto"
+                  accept="image/*,application/pdf"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="card"
+            style="background: transparent; box-shadow: none; padding: 0"
+          >
+            <button type="submit" class="btn">
+              <svg class="icon"><use href="#icon-paper-plane"></use></svg> Kirim
+              Formulir Pendaftaran
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ADMIN LOGIN VIEW -->
+    <div id="view-admin-login" class="hidden">
+      <div class="container admin-login">
+        <div class="card text-center">
+          <h3>
+            <svg class="icon"><use href="#icon-lock"></use></svg> Login Admin
+          </h3>
+          <div class="form-group mb-4">
+            <input
+              type="password"
+              id="adminPassword"
+              placeholder="Masukkan Password Admin"
+            />
+          </div>
+          <button onclick="loginAdmin()" class="btn mb-4">Login</button>
+          <button onclick="showHome()" class="btn btn-secondary">
+            Kembali
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN DASHBOARD VIEW -->
+    <div id="view-admin-dashboard" class="hidden">
+      <div class="container" style="max-width: 1200px; margin-top: 2rem">
+        <div
+          class="card"
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+          "
+        >
+          <h3 style="margin: 0; border: none">
+            Dashboard Admin - TK Pertiwi I
+          </h3>
+          <div>
+            <button
+              onclick="showSettings()"
+              class="btn btn-secondary"
+              style="width: auto; padding: 0.5rem 1rem"
+            >
+              <svg class="icon"><use href="#icon-gear"></use></svg> Pengaturan
+            </button>
+            <button
+              onclick="logoutAdmin()"
+              class="btn btn-outline"
+              style="width: auto; padding: 0.5rem 1rem"
+            >
+              <svg class="icon"><use href="#icon-logout"></use></svg> Logout
+            </button>
+          </div>
+        </div>
+
+        <div id="admin-data-section">
+          <!-- Statistics -->
+          <div
+            class="form-grid mb-4"
+            id="admin-stats"
+            style="
+              grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+              gap: 1rem;
+            "
+          >
+            <div
+              class="card text-center"
+              style="padding: 1.5rem 1rem; margin-bottom: 0"
+            >
+              <h2 id="stat-total" style="font-size: 2rem">0</h2>
+              <p style="font-size: 0.9rem; color: var(--text-light)">
+                Pendaftar
+              </p>
+            </div>
+            <div
+              class="card text-center"
+              style="padding: 1.5rem 1rem; margin-bottom: 0"
+            >
+              <h2 id="stat-l" style="font-size: 2rem; color: #3b82f6">0</h2>
+              <p style="font-size: 0.9rem; color: var(--text-light)">
+                Laki-laki
+              </p>
+            </div>
+            <div
+              class="card text-center"
+              style="padding: 1.5rem 1rem; margin-bottom: 0"
+            >
+              <h2 id="stat-p" style="font-size: 2rem; color: #ec4899">0</h2>
+              <p style="font-size: 0.9rem; color: var(--text-light)">
+                Perempuan
+              </p>
+            </div>
+            <div
+              class="card text-center"
+              style="padding: 1.5rem 1rem; margin-bottom: 0"
+            >
+              <h2
+                id="stat-terima"
+                style="font-size: 2rem; color: var(--success)"
+              >
+                0
+              </h2>
+              <p style="font-size: 0.9rem; color: var(--text-light)">
+                Diterima
+              </p>
+            </div>
+            <div
+              class="card text-center"
+              style="padding: 1.5rem 1rem; margin-bottom: 0"
+            >
+              <h2 id="stat-tolak" style="font-size: 2rem; color: #ef4444">0</h2>
+              <p style="font-size: 0.9rem; color: var(--text-light)">Ditolak</p>
+            </div>
+            <div
+              class="card text-center"
+              style="padding: 1.5rem 1rem; margin-bottom: 0"
+            >
+              <h2 id="stat-tunggu" style="font-size: 2rem; color: #f59e0b">
+                0
+              </h2>
+              <p style="font-size: 0.9rem; color: var(--text-light)">
+                Menunggu
+              </p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 1rem;
+                margin-bottom: 1.5rem;
+              "
+            >
+              <h3 style="margin: 0; border: none">Data Pendaftar Terbaru</h3>
+              <div style="display: flex; gap: 0.5rem">
+                <button
+                  onclick="exportExcel()"
+                  class="btn btn-outline"
+                  style="padding: 0.5rem 1rem; width: auto"
+                >
+                  <svg class="icon"><use href="#icon-file-excel"></use></svg>
+                  Export Excel
+                </button>
+                <button
+                  onclick="cetakSemuaData()"
+                  class="btn"
+                  style="padding: 0.5rem 1rem; width: auto"
+                >
+                  <svg class="icon"><use href="#icon-print"></use></svg> Cetak
+                  Semua
+                </button>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table id="admin-table">
+                <thead>
+                  <tr>
+                    <th>Waktu</th>
+                    <th>ID Siswa</th>
+                    <th>Nama Anak</th>
+                    <th>Romble</th>
+                    <th>Jenis</th>
+                    <th>No WA</th>
+                    <th>Status</th>
+                    <th>Berkas</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Settings Section -->
+        <div id="admin-settings-section" class="card hidden">
+          <h3>
+            <svg class="icon"><use href="#icon-gear"></use></svg> Pengaturan Web
+            & Aplikasi
+          </h3>
+          <div class="form-grid">
+            <div class="form-group full-width">
+              <label>Judul Halaman Web</label>
+              <input type="text" id="setJudulWeb" />
+            </div>
+            <div class="form-group full-width">
+              <label>Informasi Pendaftaran (Teks di bawah judul)</label>
+              <textarea id="setInfoWeb" rows="3"></textarea>
+            </div>
+            <div class="form-group full-width">
+              <label>URL Logo Instansi (Untuk Kop Surat)</label>
+              <input
+                type="text"
+                id="setLogoUrl"
+                placeholder="Contoh: https://i.imgur.com/logo.png"
+              />
+            </div>
+            <div class="form-group full-width">
+              <label>Kop Surat Teks (Untuk Cetak)</label>
+              <textarea id="setKopSurat" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+              <label>Jam Buka</label>
+              <input type="time" id="setJamBuka" />
+            </div>
+            <div class="form-group">
+              <label>Jam Tutup</label>
+              <input type="time" id="setJamTutup" />
+            </div>
+            <div class="form-group full-width">
+              <label>Pilihan Masuk Romble (Pisahkan dengan koma)</label>
+              <input type="text" id="setRombleOptions" />
+            </div>
+            <div class="form-group full-width">
+              <label>Nomor WA Guru (Format: 628...)</label>
+              <input type="text" id="setWaNumber" />
+            </div>
+            <!-- New settings requested -->
+            <div class="form-group full-width">
+              <label>Link WA Otomatis (https://wa.me/...)</label>
+              <input
+                type="text"
+                id="setWaUrl"
+                placeholder="Contoh: https://wa.me/6281234567890"
+              />
+            </div>
+            <div class="form-group full-width">
+              <label>Link Google Maps Lokasi Sekolah</label>
+              <input
+                type="text"
+                id="setMapsUrl"
+                placeholder="Contoh: https://maps.google.com/?q=..."
+              />
+            </div>
+            <div class="form-group">
+              <label>Prefix ID Siswa</label>
+              <input type="text" id="setPrefixId" placeholder="Contoh: TKP" />
+            </div>
+
+            <div
+              class="form-group full-width mt-4"
+              style="border-top: 1px solid #ccc; padding-top: 1rem"
+            >
+              <label>Ganti Password Admin (Kosongkan jika tidak diubah)</label>
+              <input
+                type="password"
+                id="setNewPassword"
+                placeholder="Password Baru"
+              />
+            </div>
+            <div class="form-group">
+              <button onclick="saveAdminSettings()" class="btn">
+                Simpan Pengaturan
+              </button>
+            </div>
+            <div class="form-group">
+              <button onclick="hideSettings()" class="btn btn-secondary">
+                Batal
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Global WA Float -->
+    <a
+      href="#"
+      id="wa-link"
+      target="_blank"
+      class="wa-float hidden"
+      title="Chat Guru via WhatsApp"
+    >
+      <svg class="icon"><use href="#icon-whatsapp"></use></svg>
+    </a>
+
+    <!-- PRINT LAYOUT -->
+    <div class="print-layout" id="print-area">
+      <div class="print-kop-wrapper">
+        <img
+          id="print-logo"
+          class="print-logo-img"
+          src=""
+          alt="Logo Instansi"
+        />
+        <div class="print-kop">
+          <h1 id="print-kop-title">TK PERTIWI I</h1>
+          <p id="print-kop-address">Alamat Kop Surat</p>
+        </div>
+      </div>
+
+      <div style="text-align: center; margin-bottom: 1.5rem">
+        <h2 style="margin: 0; font-size: 14pt">BUKTI PENDAFTARAN SISWA BARU</h2>
+        <p style="font-size: 11pt; margin-top: 5px">
+          ID Siswa:
+          <span id="print-id-siswa-header" style="font-weight: bold"></span>
+        </p>
+      </div>
+
+      <div class="print-data">
+        <div class="print-section-title">Informasi Pendaftaran</div>
+        <table>
+          <tr>
+            <td>Waktu Pendaftaran</td>
+            <td id="print-waktu"></td>
+          </tr>
+          <tr>
+            <td>Jenis Pendaftaran</td>
+            <td id="print-jenis"></td>
+          </tr>
+          <tr>
+            <td>Masuk Romble</td>
+            <td id="print-romble"></td>
+          </tr>
+        </table>
+
+        <div class="print-section-title">Identitas Anak</div>
+        <table>
+          <tr>
+            <td>Nama Lengkap Anak</td>
+            <td id="print-nama"></td>
+          </tr>
+          <tr>
+            <td>NIK Siswa</td>
+            <td id="print-nik"></td>
+          </tr>
+          <tr>
+            <td>Usia</td>
+            <td id="print-usia"></td>
+          </tr>
+          <tr>
+            <td>Tempat, Tanggal Lahir</td>
+            <td id="print-ttl"></td>
+          </tr>
+          <tr>
+            <td>Jenis Kelamin / Agama</td>
+            <td id="print-jk-agama"></td>
+          </tr>
+          <tr>
+            <td>Anak Ke</td>
+            <td id="print-anak-ke"></td>
+          </tr>
+          <tr>
+            <td>Tinggal Bersama</td>
+            <td id="print-tinggal"></td>
+          </tr>
+          <tr>
+            <td>Jarak Tempuh</td>
+            <td id="print-jarak"></td>
+          </tr>
+          <tr>
+            <td>Tinggi / Berat Badan</td>
+            <td id="print-tb-bb"></td>
+          </tr>
+        </table>
+
+        <div class="print-section-title">Identitas Orang Tua</div>
+        <table>
+          <tr>
+            <td><strong>Ayah:</strong> Nama (NIK)</td>
+            <td id="print-ayah-nama"></td>
+          </tr>
+          <tr>
+            <td>Pendidikan / Pekerjaan</td>
+            <td id="print-ayah-pend-pek"></td>
+          </tr>
+          <tr>
+            <td>Agama</td>
+            <td id="print-ayah-agama"></td>
+          </tr>
+
+          <tr>
+            <td><strong>Ibu:</strong> Nama (NIK)</td>
+            <td id="print-ibu-nama"></td>
+          </tr>
+          <tr>
+            <td>Pendidikan / Pekerjaan</td>
+            <td id="print-ibu-pend-pek"></td>
+          </tr>
+          <tr>
+            <td>Agama</td>
+            <td id="print-ibu-agama"></td>
+          </tr>
+        </table>
+
+        <div class="print-section-title">Kontak & Alamat</div>
+        <table>
+          <tr>
+            <td>No WA / HP</td>
+            <td id="print-wa"></td>
+          </tr>
+          <tr>
+            <td>Alamat Lengkap</td>
+            <td id="print-alamat"></td>
+          </tr>
+          <tr>
+            <td colspan="2" style="padding-top: 10px">
+              <strong>Status Upload Berkas:</strong>
+            </td>
+          </tr>
+          <tr>
+            <td>Kartu Keluarga (KK)</td>
+            <td id="print-status-kk"></td>
+          </tr>
+          <tr>
+            <td>Akte Kelahiran</td>
+            <td id="print-status-akte"></td>
+          </tr>
+          <tr>
+            <td>KTP Ayah &amp; Ibu</td>
+            <td id="print-status-foto"></td>
+          </tr>
+        </table>
+      </div>
+      <div style="margin-top: 3rem; text-align: right; font-size: 10pt">
+        <p>Panitia Penerimaan Siswa Baru,</p>
+        <br /><br /><br />
+        <p>(.............................................)</p>
+      </div>
+    </div>
+
+    <script>
+      // Global variables initialized with defaults, overwritten by server append
+      var startMode = "form";
+      var adminToken = "";
+
+      let currentAdminPassword = "";
+      let appSettings = {};
+      let registrationsData = [];
+
+      // ============================================================
+      // SHIM: emulasi "google.script.run" pakai fetch()
+      // ------------------------------------------------------------
+      // File ini (site-index.html) dihosting di luar Apps Script
+      // (misal GitHub Pages), jadi objek `google.script.run` bawaan
+      // Apps Script tidak tersedia di sini. Kode di bawah membuat
+      // tiruannya sendiri yang memanggil Apps Script lewat fetch(),
+      // supaya SELURUH kode di file ini (yang gaya penulisannya masih
+      // google.script.run.withSuccessHandler(...).namaFungsi(...))
+      // tetap jalan tanpa perlu diubah satu per satu.
+      // ============================================================
+
+      // >>> WAJIB DIISI: URL Web App hasil deploy Apps Script Anda <<<
+      // Cara dapatnya: di editor Apps Script > Deploy > Manage deployments
+      // > salin "Web app URL" (diakhiri /exec).
+      const API_URL =
+        "https://script.google.com/macros/s/AKfycbzRqxds4qeB6C0O_Y45gKJj1J7Butttti_zRM__Ozh_Q_q-OAuxtxUuK0gGMdKbJnNJRQ/exec";
+
+      // Ubah 1 file <input type=file> jadi {fileName, mimeType, base64}
+      function _fileToBase64(file) {
+        return new Promise((resolve, reject) => {
+          if (!file) {
+            resolve(null);
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = () => {
+            // reader.result formatnya "data:mime/type;base64,XXXXX"
+            const base64 = reader.result.split(",")[1];
+            resolve({
+              fileName: file.name,
+              mimeType: file.type || "application/octet-stream",
+              base64: base64,
+            });
+          };
+          reader.onerror = () =>
+            reject(new Error("Gagal membaca file: " + file.name));
+          reader.readAsDataURL(file);
+        });
+      }
+
+      // Ubah elemen <form> jadi object biasa: field non-file dibaca
+      // lewat atribut "name" (sama seperti perilaku asli Apps Script),
+      // field <input type=file> dibaca jadi base64 secara async.
+      async function _formToObject(form) {
+        const obj = {};
+        const elements = form.elements;
+        for (let i = 0; i < elements.length; i++) {
+          const el = elements[i];
+          if (!el.name) continue;
+          if (el.type === "file") {
+            obj[el.name] = await _fileToBase64(el.files[0]);
+          } else if (el.type === "checkbox" || el.type === "radio") {
+            if (el.checked) obj[el.name] = el.value;
+          } else {
+            obj[el.name] = el.value;
+          }
+        }
+        return obj;
+      }
+
+      async function _prepareArgs(args) {
+        const out = [];
+        for (const a of args) {
+          out.push(a instanceof HTMLFormElement ? await _formToObject(a) : a);
+        }
+        return out;
+      }
+
+      function _apiCall(fn, args) {
+        return _prepareArgs(args)
+          .then((preparedArgs) => {
+            return fetch(API_URL, {
+              method: "POST",
+              // Content-Type text/plain (BUKAN application/json) supaya
+              // browser tidak mengirim preflight OPTIONS lintas domain -
+              // Apps Script tidak bisa membalas preflight dengan benar,
+              // jadi kalau pakai application/json request akan gagal CORS.
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({ fn: fn, args: preparedArgs }),
+            });
+          })
+          .then((res) => {
+            if (!res.ok) throw new Error("HTTP " + res.status + " dari server");
+            return res.json();
+          });
+      }
+
+      // Emulasi google.script.run.withSuccessHandler(x).withFailureHandler(y).namaFungsi(args)
+      function _createRunner() {
+        let successFn = null,
+          failFn = null;
+        const base = {
+          withSuccessHandler(fn) {
+            successFn = fn;
+            return proxy;
+          },
+          withFailureHandler(fn) {
+            failFn = fn;
+            return proxy;
+          },
+        };
+        const proxy = new Proxy(base, {
+          get(target, prop) {
+            if (prop in target) return target[prop];
+            return (...args) => {
+              _apiCall(prop, args)
+                .then((result) => {
+                  if (result && result.status === "error" && failFn) {
+                    failFn({ message: result.message });
+                  } else if (successFn) {
+                    successFn(result);
+                  }
+                })
+                .catch((err) => {
+                  if (failFn) failFn({ message: err.message || String(err) });
+                });
+            };
+          },
+        });
+        return proxy;
+      }
+
+      // Timpa 'google' global supaya seluruh kode di bawah otomatis pakai fetch()
+      window.google = {
+        script: {
+          get run() {
+            return _createRunner();
+          },
+        },
+      };
+      // ============================================================
+      // AKHIR SHIM
+      // ============================================================
+
+      // Inisialisasi awal
+      // Catatan performa: sebelumnya ini pakai window.onload, yang baru
+      // jalan setelah SEMUA resource (font, CSS, gambar, xlsx.js, dsb)
+      // selesai dimuat. Karena script ini sudah ada di akhir <body>, DOM
+      // sudah pasti siap saat baris ini dieksekusi, jadi kita panggil
+      // langsung tanpa menunggu window.onload. Ini yang paling
+      // mempercepat waktu sampai form tampil.
+      (function startApp() {
+        if (typeof google !== "undefined" && google.script) {
+          google.script.run
+            .withSuccessHandler(initApp)
+            .withFailureHandler(function (err) {
+              hideLoader();
+              alert("Gagal memuat pengaturan: " + err.message);
+            })
+            .getSettings();
+        } else {
+          initApp({
+            jamBuka: "07:30",
+            jamTutup: "12:00",
+            kopSurat:
+              "YAYASAN PENDIDIKAN TK PERTIWI I\nJl. Pendidikan No. 1, Kota Belajar\nTelp: (021) 1234567 | Email: info@tkpertiwi1.sch.id",
+            waNumber: "6281234567890",
+            waUrl: "https://wa.me/6281234567890",
+            mapsUrl: "https://maps.google.com/",
+            rombleOptions: "Kelas A (4-5 tahun), Kelas B (5-6 tahun)",
+            judulWeb: "Pendaftaran Siswa Baru TK Pertiwi",
+            infoWeb:
+              "Mari bergabung bersama kami. Sekolah dengan kurikulum terbaik.",
+            logoUrl: "https://via.placeholder.com/80",
+            prefixId: "TKP",
+          });
+        }
+      })();
+
+      function initApp(settings) {
+        appSettings = settings;
+
+        // Set Text/UI
+        document.getElementById("display-judul").innerText =
+          settings.judulWeb || "Pendaftaran Siswa Baru";
+        document.getElementById("display-info").innerText =
+          settings.infoWeb || "Mari bergabung bersama TK Pertiwi I...";
+        document.getElementById("display-jam-buka").innerText =
+          settings.jamBuka;
+        document.getElementById("display-jam-tutup").innerText =
+          settings.jamTutup;
+        document.getElementById("wa-link").href =
+          settings.waUrl || "https://wa.me/" + settings.waNumber;
+        document.getElementById("display-maps-btn").href =
+          settings.mapsUrl || "https://maps.google.com/";
+
+        // Set admin input values
+        document.getElementById("setJudulWeb").value = settings.judulWeb || "";
+        document.getElementById("setInfoWeb").value = settings.infoWeb || "";
+        document.getElementById("setLogoUrl").value = settings.logoUrl || "";
+        document.getElementById("setJamBuka").value = settings.jamBuka || "";
+        document.getElementById("setJamTutup").value = settings.jamTutup || "";
+        document.getElementById("setKopSurat").value = settings.kopSurat || "";
+        document.getElementById("setWaNumber").value = settings.waNumber || "";
+        document.getElementById("setWaUrl").value = settings.waUrl || "";
+        document.getElementById("setMapsUrl").value = settings.mapsUrl || "";
+        document.getElementById("setRombleOptions").value =
+          settings.rombleOptions || "";
+        document.getElementById("setPrefixId").value =
+          settings.prefixId || "TKP";
+
+        // Render Romble Options in Form
+        const rombleSelect = document.getElementById("romble");
+        rombleSelect.innerHTML =
+          '<option value="" disabled selected>Pilih Romble</option>';
+        if (settings.rombleOptions) {
+          const opts = settings.rombleOptions.split(",").map((s) => s.trim());
+          opts.forEach((opt) => {
+            if (opt) {
+              rombleSelect.innerHTML += `<option value="${opt}">${opt}</option>`;
+            }
+          });
+        }
+
+        // View routing based on startMode (hybrid local/GAS safe check)
+        let mode = "form";
+        if (startMode && !startMode.startsWith("<?")) {
+          mode = startMode;
+        }
+
+        if (mode === "check") {
+          showView("view-check-registration");
+        } else if (mode === "admin" || mode === "settings") {
+          if (adminToken && !adminToken.startsWith("<?")) {
+            loadAdminDashboardWithToken();
+          } else {
+            showAdminLogin();
+          }
+        } else {
+          showView("view-form");
+        }
+
+        hideLoader();
+      }
+
+      // View Navigation
+      function showView(viewId) {
+        document.getElementById("view-form").classList.add("hidden");
+        document.getElementById("view-admin-login").classList.add("hidden");
+        document.getElementById("view-admin-dashboard").classList.add("hidden");
+        document
+          .getElementById("view-check-registration")
+          .classList.add("hidden");
+        document.getElementById("main-header").classList.remove("hidden");
+
+        document.getElementById(viewId).classList.remove("hidden");
+        if (viewId === "view-admin-dashboard") {
+          document.getElementById("main-header").classList.add("hidden");
+        }
+
+        // WA Logo Visibility
+        if (
+          viewId === "view-admin-dashboard" ||
+          viewId === "view-admin-login" ||
+          viewId === "view-check-registration"
+        ) {
+          document.getElementById("wa-link").classList.add("hidden");
+        } else {
+          document.getElementById("wa-link").classList.remove("hidden");
+        }
+      }
+
+      function showHome() {
+        document.getElementById("regForm").reset();
+        document.getElementById("formMode").value = "create";
+        document
+          .getElementById("admin-status-container")
+          .classList.add("hidden");
+        document.getElementById("display-judul").innerText =
+          appSettings.judulWeb || "Pendaftaran Siswa Baru";
+        showView("view-form");
+        window.scrollTo(0, 0);
+      }
+      function showAdminLogin() {
+        showView("view-admin-login");
+      }
+      function showCheckRegistration() {
+        showView("view-check-registration");
+      }
+
+      // Loader
+      function showLoader() {
+        document.getElementById("loader").classList.remove("hidden");
+      }
+      function hideLoader() {
+        document.getElementById("loader").classList.add("hidden");
+      }
+
+      // Form Submit
+      function submitForm(e) {
+        e.preventDefault();
+        showLoader();
+
+        const form = document.getElementById("regForm");
+        const mode = document.getElementById("formMode").value;
+
+        if (typeof google !== "undefined" && google.script) {
+          if (mode === "create") {
+            google.script.run
+              .withSuccessHandler(function (response) {
+                hideLoader();
+                if (response.status === "success") {
+                  showSuccessModal(response);
+                  form.reset();
+                } else {
+                  alert(response.message);
+                }
+              })
+              .withFailureHandler(function (err) {
+                hideLoader();
+                alert("Error: " + err.message);
+              })
+              .processForm(form);
+          } else {
+            // Sisipkan password admin & token sesi ke form (dibutuhkan
+            // server untuk memvalidasi otorisasi di updateRegistration()).
+            // - "password" dipakai kalau login dari frontend statis (GitHub Pages)
+            // - "token" dipakai kalau dibuka dari dialog admin di Google Sheets
+            ["password", "token"].forEach(function (fieldName) {
+              let inp = form.querySelector('input[name="' + fieldName + '"]');
+              if (!inp) {
+                inp = document.createElement("input");
+                inp.type = "hidden";
+                inp.name = fieldName;
+                form.appendChild(inp);
+              }
+              inp.value =
+                fieldName === "password" ? currentAdminPassword : adminToken;
+            });
+
+            google.script.run
+              .withSuccessHandler(function (response) {
+                hideLoader();
+                if (response.status === "success") {
+                  alert(response.message);
+                  if (adminToken && !adminToken.startsWith("<?")) {
+                    loadAdminDashboardWithToken();
+                  } else if (currentAdminPassword) {
+                    loginAdmin();
+                  } else {
+                    showHome();
+                  }
+                } else {
+                  alert(response.message);
+                }
+              })
+              .withFailureHandler(function (err) {
+                hideLoader();
+                alert("Error: " + err.message);
+              })
+              .updateRegistration(form);
+          }
+        } else {
+          setTimeout(() => {
+            hideLoader();
+            if (mode === "create") {
+              showSuccessModal({
+                status: "success",
+                idSiswa: "TKP260001",
+                namaAnak: document.getElementById("namaAnak").value,
+                noWa: document.getElementById("noWa").value,
+                berkasKurang: ["KTP Ayah Ibu"],
+                waSekolah: "6281234567890",
+                waUrl: "https://wa.me/6281234567890",
+                jamBuka: "07:30",
+                jamTutup: "12:00",
+              });
+            } else {
+              alert("Data diperbarui (Mode lokal)");
+              showHome();
+            }
+          }, 1500);
+        }
+      }
+
+      function showSuccessModal(response) {
+        document.getElementById("success-id-siswa").innerText =
+          response.idSiswa;
+        document.getElementById("success-nama-siswa").innerText =
+          response.namaAnak;
+
+        const warningBox = document.getElementById(
+          "success-berkas-kurang-warning",
+        );
+        if (response.berkasKurang && response.berkasKurang.length > 0) {
+          document.getElementById("success-missing-files").innerText =
+            response.berkasKurang.join(", ");
+          warningBox.classList.remove("hidden");
+        } else {
+          warningBox.classList.add("hidden");
+        }
+
+        // Text template WhatsApp
+        let waMsg =
+          `Halo, berikut adalah bukti pendaftaran TK Pertiwi I:\n\n` +
+          `- ID Siswa: ${response.idSiswa}\n` +
+          `- Nama Siswa: ${response.namaAnak}\n` +
+          `- Keterangan: Sudah Mendaftar\n`;
+
+        if (response.berkasKurang && response.berkasKurang.length > 0) {
+          waMsg +=
+            `\n*Catatan Berkas Belum Lengkap:*\n` +
+            `Berkas belum diupload: ${response.berkasKurang.join(", ")}.\n` +
+            `Silakan kirimkan file tersebut ke nomor WA sekolah (${response.waSekolah}) atau bawa langsung dokumen fisik ke sekolah pada jam buka (${response.jamBuka} - ${response.jamTutup}) dengan menunjukkan bukti pendaftaran (ID Siswa) ini.`;
+        }
+
+        // Format link WA ke nomor orangtua
+        let rawWa = response.noWa;
+        // Clean non-digits
+        rawWa = rawWa.replace(/\D/g, "");
+        if (rawWa.startsWith("0")) {
+          rawWa = "62" + rawWa.substring(1);
+        }
+
+        document.getElementById("send-wa-proof-btn").href =
+          `https://wa.me/${rawWa}?text=${encodeURIComponent(waMsg)}`;
+        document.getElementById("success-modal").classList.remove("hidden");
+      }
+
+      function closeSuccessModal() {
+        document.getElementById("success-modal").classList.add("hidden");
+        showHome();
+      }
+
+      function downloadPersyaratan() {
+        if (typeof google !== "undefined" && google.script) {
+          google.script.run
+            .withSuccessHandler(function (pdfData) {
+              const blob = new Blob([pdfData.content], { type: "text/plain" });
+              const url = window.URL.createObjectURL(blob);
+              const a = document.createElement("a");
+              a.href = url;
+              a.download = pdfData.title;
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+            })
+            .getPersyaratanPdf();
+        } else {
+          alert(
+            "Silakan siapkan:\n1. Fotokopi KK\n2. Fotokopi Akte Kelahiran\n3. Pas Foto 3x4 berwarna",
+          );
+        }
+      }
+
+      // Admin Auth & Dashboard
+      function loginAdmin() {
+        const pwd = document.getElementById("adminPassword").value;
+        if (!pwd) {
+          alert("Masukkan password!");
+          return;
+        }
+
+        showLoader();
+
+        if (typeof google !== "undefined" && google.script) {
+          google.script.run
+            .withSuccessHandler(function (data) {
+              currentAdminPassword = pwd;
+              registrationsData = data;
+              renderTable();
+              showView("view-admin-dashboard");
+              hideLoader();
+              document.getElementById("adminPassword").value = "";
+            })
+            .withFailureHandler(function (err) {
+              hideLoader();
+              alert("Gagal login: " + err.message);
+            })
+            .getRegistrations(pwd);
+        } else {
+          if (pwd === "admin123") {
+            currentAdminPassword = pwd;
+            registrationsData = [
+              {
+                rowIdx: 2,
+                idSiswa: "TKP260001",
+                timestamp: new Date().toString(),
+                jenisPendaftaran: "Siswa Baru",
+                romble: "Kelas A (4-5 tahun)",
+                nikSiswa: "1234567890123456",
+                namaAnak: "Budi Santoso",
+                usia: "5 Tahun",
+                tempatLahir: "Jakarta",
+                tglLahir: "12 Mei 2018",
+                jenisKelamin: "Laki-laki",
+                agama: "Islam",
+                anakKe: "1",
+                tinggalBersama: "Orang Tua",
+                jarakTempuh: "2 km",
+                tinggiBadan: 110,
+                beratBadan: 20,
+                nikAyah: "111",
+                namaAyah: "Andi",
+                pendidikanAyah: "S1",
+                agamaAyah: "Islam",
+                pekerjaanAyah: "PNS",
+                nikIbu: "222",
+                namaIbu: "Siti",
+                pendidikanIbu: "D3",
+                agamaIbu: "Islam",
+                pekerjaanIbu: "Wiraswasta",
+                noWa: "081234567890",
+                alamat: "Jl. Merdeka No 10",
+                kkUrl: "",
+                akteUrl: "#",
+                fotoUrl: "",
+                statusVerifikasi: "Menunggu Verifikasi",
+                catatanAdmin: "",
+              },
+            ];
+            renderTable();
+            showView("view-admin-dashboard");
+            hideLoader();
+            document.getElementById("adminPassword").value = "";
+          } else {
+            hideLoader();
+            alert("Password salah (Coba: admin123)");
+          }
+        }
+      }
+
+      function loadAdminDashboardWithToken() {
+        showLoader();
+        if (typeof google !== "undefined" && google.script) {
+          google.script.run
+            .withSuccessHandler(function (data) {
+              registrationsData = data;
+              renderTable();
+              showView("view-admin-dashboard");
+
+              let mode = "form";
+              if (startMode && !startMode.startsWith("<?")) {
+                mode = startMode;
+              }
+              if (mode === "settings") {
+                showSettings();
+              }
+              hideLoader();
+            })
+            .withFailureHandler(function (err) {
+              hideLoader();
+              alert("Gagal memuat dashboard: " + err.message);
+              showAdminLogin();
+            })
+            .getRegistrationsWithToken(adminToken);
+        }
+      }
+
+      function logoutAdmin() {
+        currentAdminPassword = "";
+        showHome();
+      }
+
+      function renderTable() {
+        const tbody = document.getElementById("table-body");
+        tbody.innerHTML = "";
+
+        let total = registrationsData.length;
+        let l = 0,
+          p = 0,
+          terima = 0,
+          tolak = 0,
+          tunggu = 0;
+
+        if (total === 0) {
+          tbody.innerHTML =
+            '<tr><td colspan="9" class="text-center">Belum ada data pendaftaran.</td></tr>';
+        } else {
+          registrationsData.forEach((row, index) => {
+            if (row.jenisKelamin === "Laki-laki") l++;
+            if (row.jenisKelamin === "Perempuan") p++;
+
+            let status = row.statusVerifikasi || "Menunggu Verifikasi";
+            if (status === "Diterima") terima++;
+            else if (status === "Ditolak") tolak++;
+            else tunggu++;
+
+            let dateStr = row.timestamp;
+            try {
+              dateStr = new Date(row.timestamp).toLocaleString("id-ID");
+            } catch (e) {}
+
+            let links = "";
+            if (row.kkUrl && row.kkUrl !== "#")
+              links += `<a href="${row.kkUrl}" target="_blank" title="KK"><svg class="icon"><use href="#icon-file-image"></use></svg></a> `;
+            if (row.akteUrl && row.akteUrl !== "#")
+              links += `<a href="${row.akteUrl}" target="_blank" title="Akte"><svg class="icon"><use href="#icon-file-pdf"></use></svg></a> `;
+            if (row.fotoUrl && row.fotoUrl !== "#")
+              links += `<a href="${row.fotoUrl}" target="_blank" title="Foto"><svg class="icon"><use href="#icon-image"></use></svg></a>`;
+
+            if (!links)
+              links =
+                '<span style="font-size:0.8rem;color:#999;">Tidak Ada Berkas</span>';
+
+            let statusBadge = `<span class="badge" style="background:#fef3c7; color:#d97706;">${status}</span>`;
+            if (status === "Diterima")
+              statusBadge = `<span class="badge" style="background:#d1fae5; color:#059669;">${status}</span>`;
+            if (status === "Ditolak")
+              statusBadge = `<span class="badge" style="background:#fee2e2; color:#dc2626;">${status}</span>`;
+
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                        <td style="font-size: 0.85rem; color: #666;">${dateStr}</td>
+                        <td style="font-weight: bold; color: var(--primary);">${row.idSiswa}</td>
+                        <td style="font-weight: 600;">${row.namaAnak}</td>
+                        <td><span class="badge" style="background:#fce7f3; color:#db2777;">${row.romble || "-"}</span></td>
+                        <td><span class="badge">${row.jenisPendaftaran}</span></td>
+                        <td><a href="https://wa.me/${row.noWa}" target="_blank" style="color: #25d366;"><svg class="icon"><use href="#icon-whatsapp"></use></svg> ${row.noWa}</a></td>
+                        <td>${statusBadge}</td>
+                        <td>${links}</td>
+                        <td>
+                            <button onclick="editAdminData(${index})" class="btn" style="padding: 0.4rem 0.6rem; font-size: 0.8rem; background: var(--secondary); margin-bottom: 0.2rem;"><svg class="icon"><use href="#icon-pen"></use></svg> Edit</button>
+                            <button onclick="printData(${index})" class="btn" style="padding: 0.4rem 0.6rem; font-size: 0.8rem; background: var(--primary);"><svg class="icon"><use href="#icon-print"></use></svg> Cetak</button>
+                        </td>
+                    `;
+            tbody.appendChild(tr);
+          });
+        }
+
+        document.getElementById("stat-total").innerText = total;
+        document.getElementById("stat-l").innerText = l;
+        document.getElementById("stat-p").innerText = p;
+        document.getElementById("stat-terima").innerText = terima;
+        document.getElementById("stat-tolak").innerText = tolak;
+        document.getElementById("stat-tunggu").innerText = tunggu;
+      }
+
+      // Admin Settings
+      function showSettings() {
+        document.getElementById("admin-data-section").classList.add("hidden");
+        document
+          .getElementById("admin-settings-section")
+          .classList.remove("hidden");
+      }
+      function hideSettings() {
+        document
+          .getElementById("admin-settings-section")
+          .classList.add("hidden");
+        document
+          .getElementById("admin-data-section")
+          .classList.remove("hidden");
+      }
+
+      function saveAdminSettings() {
+        const newSettings = {
+          password: currentAdminPassword,
+          judulWeb: document.getElementById("setJudulWeb").value,
+          infoWeb: document.getElementById("setInfoWeb").value,
+          logoUrl: document.getElementById("setLogoUrl").value,
+          jamBuka: document.getElementById("setJamBuka").value,
+          jamTutup: document.getElementById("setJamTutup").value,
+          waNumber: document.getElementById("setWaNumber").value,
+          waUrl: document.getElementById("setWaUrl").value,
+          mapsUrl: document.getElementById("setMapsUrl").value,
+          rombleOptions: document.getElementById("setRombleOptions").value,
+          prefixId: document.getElementById("setPrefixId").value,
+          kopSurat: document.getElementById("setKopSurat").value,
+          newPassword: document.getElementById("setNewPassword").value,
+        };
+
+        showLoader();
+        if (typeof google !== "undefined" && google.script) {
+          if (adminToken && !adminToken.startsWith("<?")) {
+            google.script.run
+              .withSuccessHandler(function (response) {
+                hideLoader();
+                if (response.status === "success") {
+                  alert(response.message);
+                  document.getElementById("setNewPassword").value = "";
+                  Object.assign(appSettings, newSettings);
+                  hideSettings();
+                  initApp(appSettings);
+                } else {
+                  alert(response.message);
+                }
+              })
+              .withFailureHandler(function (err) {
+                hideLoader();
+                alert("Gagal menyimpan: " + err.message);
+              })
+              .saveSettingsWithToken(adminToken, newSettings);
+          } else {
+            google.script.run
+              .withSuccessHandler(function (response) {
+                hideLoader();
+                if (response.status === "success") {
+                  alert(response.message);
+                  if (newSettings.newPassword)
+                    currentAdminPassword = newSettings.newPassword;
+                  document.getElementById("setNewPassword").value = "";
+                  Object.assign(appSettings, newSettings);
+                  hideSettings();
+                  initApp(appSettings);
+                } else {
+                  alert(response.message);
+                }
+              })
+              .withFailureHandler(function (err) {
+                hideLoader();
+                alert("Gagal menyimpan: " + err.message);
+              })
+              .saveSettings(newSettings);
+          }
+        } else {
+          setTimeout(() => {
+            hideLoader();
+            alert("Pengaturan disimpan! (Mode Lokal)");
+            Object.assign(appSettings, newSettings);
+            hideSettings();
+            initApp(appSettings);
+          }, 500);
+        }
+      }
+
+      // Print Feature
+      function printData(index) {
+        const data = registrationsData[index];
+        if (!data) return;
+
+        // Setup Logo
+        const printLogo = document.getElementById("print-logo");
+        if (appSettings.logoUrl) {
+          printLogo.src = appSettings.logoUrl;
+          printLogo.style.display = "block";
+        } else {
+          printLogo.style.display = "none";
+        }
+
+        // Setup Kop Surat
+        const kopLines = appSettings.kopSurat.split("\n");
+        document.getElementById("print-kop-title").innerText =
+          kopLines[0] || "TK PERTIWI I";
+        document.getElementById("print-kop-address").innerHTML = kopLines
+          .slice(1)
+          .join("<br>");
+
+        // Setup Data Pendaftaran
+        let dateStr = data.timestamp;
+        try {
+          dateStr = new Date(data.timestamp).toLocaleString("id-ID");
+        } catch (e) {}
+
+        document.getElementById("print-waktu").innerText = ": " + dateStr;
+        document.getElementById("print-jenis").innerText =
+          ": " + data.jenisPendaftaran;
+        document.getElementById("print-romble").innerText =
+          ": " + (data.romble || "-");
+        document.getElementById("print-id-siswa-header").innerText =
+          data.idSiswa;
+
+        // Identitas Anak
+        document.getElementById("print-nama").innerText = ": " + data.namaAnak;
+        document.getElementById("print-nik").innerText =
+          ": " + (data.nikSiswa || "-");
+        document.getElementById("print-usia").innerText =
+          ": " + (data.usia || "-");
+        document.getElementById("print-ttl").innerText =
+          ": " + data.tempatLahir + ", " + data.tglLahir;
+        document.getElementById("print-jk-agama").innerText =
+          ": " + data.jenisKelamin + " / " + data.agama;
+        document.getElementById("print-anak-ke").innerText =
+          ": " + (data.anakKe || "-");
+        document.getElementById("print-tinggal").innerText =
+          ": " + (data.tinggalBersama || "-");
+        document.getElementById("print-jarak").innerText =
+          ": " + (data.jarakTempuh || "-");
+        document.getElementById("print-tb-bb").innerText =
+          ": " + data.tinggiBadan + " cm / " + data.beratBadan + " kg";
+
+        // Identitas Ortu
+        document.getElementById("print-ayah-nama").innerText =
+          ": " + data.namaAyah + " (" + (data.nikAyah || "-") + ")";
+        document.getElementById("print-ayah-pend-pek").innerText =
+          ": " +
+          (data.pendidikanAyah || "-") +
+          " / " +
+          (data.pekerjaanAyah || "-");
+        document.getElementById("print-ayah-agama").innerText =
+          ": " + (data.agamaAyah || "-");
+
+        document.getElementById("print-ibu-nama").innerText =
+          ": " + data.namaIbu + " (" + (data.nikIbu || "-") + ")";
+        document.getElementById("print-ibu-pend-pek").innerText =
+          ": " +
+          (data.pendidikanIbu || "-") +
+          " / " +
+          (data.pekerjaanIbu || "-");
+        document.getElementById("print-ibu-agama").innerText =
+          ": " + (data.agamaIbu || "-");
+
+        // Kontak & Alamat
+        document.getElementById("print-wa").innerText = ": " + data.noWa;
+        document.getElementById("print-alamat").innerText = ": " + data.alamat;
+
+        // Status Upload Berkas
+        const statusStyleValid =
+          ": <span style='color: green; font-weight: bold;'>Telah Diupload</span>";
+        const statusStyleInvalid =
+          ": <span style='color: red; font-style: italic;'>Berkas belum diupload</span>";
+
+        document.getElementById("print-status-kk").innerHTML =
+          data.kkUrl && data.kkUrl !== "#"
+            ? statusStyleValid
+            : statusStyleInvalid;
+        document.getElementById("print-status-akte").innerHTML =
+          data.akteUrl && data.akteUrl !== "#"
+            ? statusStyleValid
+            : statusStyleInvalid;
+        document.getElementById("print-status-foto").innerHTML =
+          data.fotoUrl && data.fotoUrl !== "#"
+            ? statusStyleValid
+            : statusStyleInvalid;
+
+        setTimeout(() => {
+          window.print();
+        }, 500);
+      }
+
+      let currentUserData = null;
+      function checkRegistration() {
+        const id = document.getElementById("checkRegId").value;
+        if (!id) {
+          alert("Masukkan ID Siswa!");
+          return;
+        }
+
+        showLoader();
+        if (typeof google !== "undefined" && google.script) {
+          google.script.run
+            .withSuccessHandler(function (response) {
+              hideLoader();
+              if (response.status === "success") {
+                currentUserData = response.data;
+                document.getElementById("resNama").innerText =
+                  currentUserData.namaAnak;
+                document.getElementById("resId").innerText =
+                  currentUserData.idSiswa;
+
+                let badgeClass = "badge";
+                let status =
+                  currentUserData.statusVerifikasi || "Menunggu Verifikasi";
+                document.getElementById("resStatus").innerText = status;
+
+                const badge = document.getElementById("resStatus");
+                if (status === "Diterima") {
+                  badge.style.background = "#d1fae5";
+                  badge.style.color = "#059669";
+                } else if (status === "Ditolak") {
+                  badge.style.background = "#fee2e2";
+                  badge.style.color = "#dc2626";
+                } else {
+                  badge.style.background = "#fef3c7";
+                  badge.style.color = "#d97706";
+                }
+
+                let dateStr = currentUserData.timestamp;
+                try {
+                  dateStr = new Date(currentUserData.timestamp).toLocaleString(
+                    "id-ID",
+                  );
+                } catch (e) {}
+                document.getElementById("resTgl").innerText = dateStr;
+
+                const catatanBox = document.getElementById(
+                  "res-catatan-container",
+                );
+                if (currentUserData.catatanAdmin) {
+                  document.getElementById("resCatatan").innerText =
+                    currentUserData.catatanAdmin;
+                  catatanBox.classList.remove("hidden");
+                } else {
+                  catatanBox.classList.add("hidden");
+                }
+
+                document
+                  .getElementById("check-reg-result")
+                  .classList.remove("hidden");
+              } else {
+                document
+                  .getElementById("check-reg-result")
+                  .classList.add("hidden");
+                alert(response.message);
+              }
+            })
+            .withFailureHandler(function (err) {
+              hideLoader();
+              alert("Error: " + err.message);
+            })
+            .checkRegistration(id);
+        } else {
+          hideLoader();
+          alert("Pencarian hanya berfungsi di server Google Apps Script.");
+        }
+      }
+
+      function printMyData() {
+        if (!currentUserData) return;
+        registrationsData = [currentUserData];
+        printData(0);
+      }
+
+      function editMyData() {
+        if (!currentUserData) return;
+        populateForm(currentUserData);
+        document.getElementById("display-judul").innerText =
+          "Lengkapi Data Pendaftaran";
+        document.getElementById("formMode").value = "edit";
+        showView("view-form");
+        window.scrollTo(0, 0);
+        alert(
+          "Silakan lengkapi atau ubah data Anda. Jika ada berkas yang belum diupload, Anda dapat menguploadnya sekarang.",
+        );
+      }
+
+      function editAdminData(index) {
+        const data = registrationsData[index];
+        populateForm(data);
+        document.getElementById("display-judul").innerText =
+          "Edit Data (Admin)";
+        document.getElementById("formMode").value = "edit";
+        document
+          .getElementById("admin-status-container")
+          .classList.remove("hidden");
+        showView("view-form");
+        window.scrollTo(0, 0);
+      }
+
+      function populateForm(data) {
+        document.getElementById("rowIdx").value = data.rowIdx;
+        document.getElementById("existingKkUrl").value = data.kkUrl;
+        document.getElementById("existingAkteUrl").value = data.akteUrl;
+        document.getElementById("existingFotoUrl").value = data.fotoUrl;
+
+        document.getElementById("jenisPendaftaran").value =
+          data.jenisPendaftaran;
+        document.getElementById("romble").value = data.romble;
+        document.getElementById("namaAnak").value = data.namaAnak;
+        document.getElementById("nikSiswa").value = data.nikSiswa;
+        document.getElementById("usia").value = data.usia;
+        document.getElementById("tempatLahir").value = data.tempatLahir || "";
+        document.getElementById("tglLahir").value = data.tglLahir || "";
+        document.getElementById("jenisKelamin").value = data.jenisKelamin;
+        document.getElementById("agama").value = data.agama;
+        document.getElementById("anakKe").value = data.anakKe;
+        document.getElementById("tinggalBersama").value = data.tinggalBersama;
+        document.getElementById("jarakTempuh").value = data.jarakTempuh;
+        document.getElementById("tinggiBadan").value = data.tinggiBadan;
+        document.getElementById("beratBadan").value = data.beratBadan;
+
+        document.getElementById("namaAyah").value = data.namaAyah;
+        document.getElementById("nikAyah").value = data.nikAyah;
+        document.getElementById("agamaAyah").value = data.agamaAyah;
+        document.getElementById("pendidikanAyah").value = data.pendidikanAyah;
+        document.getElementById("pekerjaanAyah").value = data.pekerjaanAyah;
+
+        document.getElementById("namaIbu").value = data.namaIbu;
+        document.getElementById("nikIbu").value = data.nikIbu;
+        document.getElementById("agamaIbu").value = data.agamaIbu;
+        document.getElementById("pendidikanIbu").value = data.pendidikanIbu;
+        document.getElementById("pekerjaanIbu").value = data.pekerjaanIbu;
+
+        document.getElementById("noWa").value = data.noWa;
+        document.getElementById("alamat").value = data.alamat;
+        document.getElementById("statusVerifikasi").value =
+          data.statusVerifikasi || "Menunggu Verifikasi";
+        document.getElementById("catatanAdmin").value = data.catatanAdmin || "";
+      }
+
+      // Muat library SheetJS (xlsx) hanya saat dibutuhkan (lazy load),
+      // supaya form pendaftaran & cek status tidak ikut menunggu file
+      // ~950KB ini saat halaman pertama kali dibuka.
+      function loadXlsxLib(callback) {
+        if (typeof XLSX !== "undefined") {
+          callback();
+          return;
+        }
+        const script = document.createElement("script");
+        script.src =
+          "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+        script.onload = callback;
+        script.onerror = function () {
+          alert(
+            "Gagal memuat modul Export Excel. Periksa koneksi internet Anda.",
+          );
+        };
+        document.head.appendChild(script);
+      }
+
+      function exportExcel() {
+        if (registrationsData.length === 0) {
+          alert("Tidak ada data untuk diexport");
+          return;
+        }
+        loadXlsxLib(function () {
+          doExportExcel();
+        });
+      }
+
+      function doExportExcel() {
+        const ws_data = [
+          [
+            "No",
+            "ID Siswa",
+            "Tanggal",
+            "Status",
+            "Nama Anak",
+            "NIK",
+            "Jenis Kelamin",
+            "Usia",
+            "Tempat Lahir",
+            "Tanggal Lahir",
+            "Romble",
+            "Jenis Daftar",
+            "No WA",
+            "Alamat",
+            "Nama Ayah",
+            "Pekerjaan Ayah",
+            "Nama Ibu",
+            "Pekerjaan Ibu",
+            "Catatan",
+          ],
+        ];
+        registrationsData.forEach((row, idx) => {
+          let dateStr = row.timestamp;
+          try {
+            dateStr = new Date(row.timestamp).toLocaleString("id-ID");
+          } catch (e) {}
+          ws_data.push([
+            idx + 1,
+            row.idSiswa,
+            dateStr,
+            row.statusVerifikasi || "-",
+            row.namaAnak,
+            row.nikSiswa,
+            row.jenisKelamin,
+            row.usia,
+            row.tempatLahir,
+            row.tglLahir,
+            row.romble,
+            row.jenisPendaftaran,
+            row.noWa,
+            row.alamat,
+            row.namaAyah,
+            row.pekerjaanAyah,
+            row.namaIbu,
+            row.pekerjaanIbu,
+            row.catatanAdmin || "",
+          ]);
+        });
+        const ws = XLSX.utils.aoa_to_sheet(ws_data);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Data Pendaftar");
+        XLSX.writeFile(wb, "Data_Pendaftaran_TK_Pertiwi_I.xlsx");
+      }
+
+      function cetakSemuaData() {
+        if (registrationsData.length === 0) {
+          alert("Tidak ada data untuk dicetak");
+          return;
+        }
+        document.body.innerHTML = `
+                <div style="padding: 20px; font-family: sans-serif;">
+                    <h2 style="text-align: center;">Laporan Data Pendaftaran TK Pertiwi I</h2>
+                    <table border="1" cellpadding="5" cellspacing="0" style="width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 20px;">
+                        <thead style="background: #f3f4f6;">
+                            <tr>
+                                <th>No</th>
+                                <th>ID Siswa</th>
+                                <th>Tanggal</th>
+                                <th>Nama Anak</th>
+                                <th>L/P</th>
+                                <th>Romble</th>
+                                <th>No WA</th>
+                                <th>Status</th>
+                                <th>Catatan</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${registrationsData
+                              .map((row, idx) => {
+                                let dateStr = row.timestamp;
+                                try {
+                                  dateStr = new Date(
+                                    row.timestamp,
+                                  ).toLocaleDateString("id-ID");
+                                } catch (e) {}
+                                return `
+                                <tr>
+                                    <td align="center">${idx + 1}</td>
+                                    <td style="font-weight: bold;">${row.idSiswa || "-"}</td>
+                                    <td>${dateStr}</td>
+                                    <td>${row.namaAnak}</td>
+                                    <td align="center">${row.jenisKelamin === "Laki-laki" ? "L" : "P"}</td>
+                                    <td align="center">${row.romble}</td>
+                                    <td>${row.noWa}</td>
+                                    <td align="center">${row.statusVerifikasi}</td>
+                                    <td>${row.catatanAdmin || ""}</td>
+                                </tr>`;
+                              })
+                              .join("")}
+                        </tbody>
+                    </table>
+                    <div style="margin-top: 40px; text-align: right;">
+                        <p>Dicetak pada: ${new Date().toLocaleString("id-ID")}</p>
+                    </div>
+                </div>
+            `;
+        window.print();
+        window.location.reload();
+      }
+    </script>
+  </body>
+</html>
